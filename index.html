@@ -1,49 +1,105 @@
-<!DOCTYPE html>
-<html>
-<head>
     <title>Vinh Khanh Tour QR Scan</title>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
     <style>
         body {
-            font-family: sans-serif;
+            font-family: 'Roboto', sans-serif;
             text-align: center;
             padding: 20px;
-            background-color: #f4f4f4;
+            background-color: #FFFAF0; /* Light cream background */
             color: #333;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
         }
         .container {
             background-color: #fff;
-            margin: 50px auto;
+            margin: 20px;
             padding: 30px;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.1);
             max-width: 500px;
+            width: 90%;
+            box-sizing: border-box;
         }
         h1 {
             color: #FF4757;
+            margin-top: 15px;
+            font-size: 2em;
         }
         p {
             margin-bottom: 20px;
+            line-height: 1.6;
+            font-size: 1.1em;
         }
-        .app-store-links a {
+        .app-logo {
+            width: 100px;
+            height: 100px;
+            border-radius: 20px; /* Slightly rounded corners for the logo */
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+        .action-button {
             display: inline-block;
-            margin: 10px;
-            padding: 10px 20px;
+            width: 80%; /* Make buttons wider */
+            max-width: 300px;
+            margin: 10px auto;
+            padding: 12px 25px;
             background-color: #FF4757;
             color: white;
             text-decoration: none;
-            border-radius: 5px;
+            border-radius: 8px;
             font-weight: bold;
+            font-size: 1.1em;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
         }
-        .app-store-links a:hover {
+        .action-button:hover {
             background-color: #e03a4a;
+        }
+        .open-app-button {
+            background-color: #28a745; /* Green for "Open App" */
+        }
+        .open-app-button:hover {
+            background-color: #218838;
+        }
+        .app-store-links p {
+            font-size: 0.95em;
+            color: #666;
+            margin-top: 30px;
+            margin-bottom: 15px;
+        }
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            h1 {
+                font-size: 1.8em;
+            }
+            p {
+                font-size: 1em;
+            }
+            .action-button {
+                width: 90%;
+                font-size: 1em;
+                padding: 10px 20px;
+            }
         }
     </style>
     <script type="text/javascript">
-        function getQueryParam(param) {
-            const urlParams = new URLSearchParams(window.location.search);
             return urlParams.get(param);
+        }
+
+        function openApp() {
+            const poiName = getQueryParam('poi_name');
+            if (poiName) {
+                const appScheme = `vinhkhanhtour://play_audio?poi_name=${encodeURIComponent(poiName)}`;
+                window.location.href = appScheme;
+            }
         }
 
         window.onload = function() {
@@ -51,15 +107,18 @@
             if (!poiName) {
                 document.getElementById('status').innerText = "Lỗi: Không tìm thấy thông tin quán ăn trong mã QR.";
                 document.getElementById('appLinks').style.display = 'block';
+                document.getElementById('fallbackMessage').style.display = 'none'; // Hide fallback message if no POI
                 return;
             }
 
             const appScheme = `vinhkhanhtour://play_audio?poi_name=${encodeURIComponent(poiName)}`;
             document.getElementById('status').innerText = "Đang cố gắng mở ứng dụng Vinh Khanh Tour...";
-            window.location.href = appScheme;
+            openApp(); // Attempt to open the app immediately
 
             setTimeout(function() {
-                document.getElementById('status').innerText = "Không thể mở ứng dụng. Vui lòng tải hoặc mở ứng dụng từ cửa hàng.";
+                document.getElementById('status').innerText = "Không thể mở ứng dụng Vinh Khanh Tour.";
+                document.getElementById('fallbackMessage').innerText = "Bạn có muốn tải ứng dụng hoặc mở nếu đã cài đặt?";
+                document.getElementById('fallbackMessage').style.display = 'block';
                 document.getElementById('appLinks').style.display = 'block';
             }, 2500); // 2.5 giây chờ để ứng dụng mở
         };
@@ -67,14 +126,16 @@
 </head>
 <body>
     <div class="container">
+        <img src="https://raw.githubusercontent.com/your-github-username/your-repository-name/main/app_logo.png" alt="Vinh Khanh Tour Logo" class="app-logo"> <!-- Thay thế bằng đường dẫn logo của bạn -->
         <h1>Vinh Khanh Tour</h1>
         <p id="status">Đang xử lý mã QR...</p>
+        <p id="fallbackMessage" style="display: none;"></p>
+
         <div id="appLinks" class="app-store-links" style="display: none;">
-            <p>Nếu ứng dụng chưa được cài đặt hoặc không tự động mở, vui lòng tải xuống:</p>
-            <a href="https://play.google.com/store/apps/details?id=com.yourcompany.yourapp" target="_blank">Tải trên Google Play</a>
-            <a href="https://apps.apple.com/us/app/yourapp/id1234567890" target="_blank">Tải trên App Store</a>
-            <p>Hoặc nếu đã cài đặt, hãy mở ứng dụng và tìm kiếm quán ăn.</p>
+            <button onclick="openApp()" class="action-button open-app-button">Mở ứng dụng</button>
+            <p>Hoặc tải xuống nếu bạn chưa có:</p>
+            <a href="https://play.google.com/store/apps/details?id=com.yourcompany.yourapp" target="_blank" class="action-button">Tải trên Google Play</a>
+            <a href="https://apps.apple.com/us/app/yourapp/id1234567890" target="_blank" class="action-button">Tải trên App Store</a>
         </div>
     </div>
 </body>
-</html>
