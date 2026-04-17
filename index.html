@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Vinh Khanh Tour QR Scan</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: sans-serif;
+            text-align: center;
+            padding: 20px;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+        .container {
+            background-color: #fff;
+            margin: 50px auto;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            max-width: 500px;
+        }
+        h1 {
+            color: #FF4757;
+        }
+        p {
+            margin-bottom: 20px;
+        }
+        .app-store-links a {
+            display: inline-block;
+            margin: 10px;
+            padding: 10px 20px;
+            background-color: #FF4757;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .app-store-links a:hover {
+            background-color: #e03a4a;
+        }
+    </style>
+    <script type="text/javascript">
+        function getQueryParam(param) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(param);
+        }
+
+        window.onload = function() {
+            const poiName = getQueryParam('poi_name');
+            if (!poiName) {
+                document.getElementById('status').innerText = "Lỗi: Không tìm thấy thông tin quán ăn trong mã QR.";
+                document.getElementById('appLinks').style.display = 'block';
+                return;
+            }
+
+            const appScheme = `vinhkhanhtour://play_audio?poi_name=${encodeURIComponent(poiName)}`;
+            document.getElementById('status').innerText = "Đang cố gắng mở ứng dụng Vinh Khanh Tour...";
+            window.location.href = appScheme;
+
+            setTimeout(function() {
+                document.getElementById('status').innerText = "Không thể mở ứng dụng. Vui lòng tải hoặc mở ứng dụng từ cửa hàng.";
+                document.getElementById('appLinks').style.display = 'block';
+            }, 2500); // 2.5 giây chờ để ứng dụng mở
+        };
+    </script>
+</head>
+<body>
+    <div class="container">
+        <h1>Vinh Khanh Tour</h1>
+        <p id="status">Đang xử lý mã QR...</p>
+        <div id="appLinks" class="app-store-links" style="display: none;">
+            <p>Nếu ứng dụng chưa được cài đặt hoặc không tự động mở, vui lòng tải xuống:</p>
+            <a href="https://play.google.com/store/apps/details?id=com.yourcompany.yourapp" target="_blank">Tải trên Google Play</a>
+            <a href="https://apps.apple.com/us/app/yourapp/id1234567890" target="_blank">Tải trên App Store</a>
+            <p>Hoặc nếu đã cài đặt, hãy mở ứng dụng và tìm kiếm quán ăn.</p>
+        </div>
+    </div>
+</body>
+</html>
